@@ -7,7 +7,7 @@ return {
 		{
 			"<leader>tt",
 			function()
-				require("trouble").toggle()
+				require("trouble").toggle("diagnostics")
 			end,
 			desc = "Trouble",
 		},
