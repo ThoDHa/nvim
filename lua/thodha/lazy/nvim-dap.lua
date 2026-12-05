@@ -114,9 +114,10 @@ return {
 			return "python3"
 		end
 
-		-- Setup mason-nvim-dap
+		-- handlers = {} routes every installed and newly installed adapter
+		-- through the plugin's default handler, which performs the automatic
+		-- DAP setup.
 		require("mason-nvim-dap").setup({
-			automatic_setup = true,
 			ensure_installed = {
 				"debugpy",
 				"chrome-debug-adapter",
