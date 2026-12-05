@@ -134,18 +134,20 @@ return {
 			end,
 		})
 
-		-- LSP servers and clients are able to communicate to each other what features they support.
-		--  By default, Neovim doesn't support everything that is in the LSP specification.
-		--  When you add nvim-cmp, luasnip, etc. Neovim now has *more* capabilities.
-		--  So, we create new capabilities with nvim cmp, and then broadcast that to the servers.
+		-- Capabilities tell servers which client-side features they can rely on.
+		-- Blink.cmp's are deliberately not merged here: blink loads on
+		-- InsertEnter and this config runs at BufReadPre/BufNewFile, with no
+		-- guaranteed order between the two, so a config-time merge would depend
+		-- on session flow. Blink queries attached LSP clients directly on each
+		-- completion request, and snippetSupport already ships in the protocol
+		-- defaults, so the defaults suffice.
 		local capabilities = vim.lsp.protocol.make_client_capabilities()
-		local ok, blink = pcall(require, "blink.cmp")
-		if ok then
-			capabilities = vim.tbl_deep_extend("force", capabilities, blink.get_lsp_capabilities())
-		end
 
 		-- Enable the following language servers
 		--  Feel free to add/remove any LSPs that you want here. They will automatically be installed.
+		--  Attachment follows Mason installation via `automatic_enable`, with this table governing
+		--  installation and per-server overrides, so removing a server stops installation but not
+		--  the attachment of an already-installed server.
 		--
 		--  Add any additional override configuration in the following tables. Available keys are:
 		--  - cmd (table): Override the default command used to start the server
@@ -221,10 +223,8 @@ return {
 		-- Broadcast the shared capabilities to every server through the native
 		-- config API. `vim.lsp.config` merges these over each server's
 		-- `lsp/<name>.lua` defaults from nvim-lspconfig, and replaces list-like
-		-- values (such as `cmd`) rather than merging them. The blink merge above
-		-- is inert at config time: blink lazy-loads on InsertEnter, this config
-		-- runs at BufReadPre, so servers get protocol defaults; blink queries
-		-- clients directly, so completion still works.
+		-- values (such as `cmd`) rather than merging them. The broadcast ships
+		-- protocol default capabilities.
 		vim.lsp.config("*", { capabilities = capabilities })
 		for server_name, server_opts in pairs(servers) do
 			if next(server_opts) then
