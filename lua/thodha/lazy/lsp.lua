@@ -218,17 +218,26 @@ return {
 		})
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
+		-- Broadcast the shared capabilities to every server through the native
+		-- config API. `vim.lsp.config` merges these over each server's
+		-- `lsp/<name>.lua` defaults from nvim-lspconfig, and replaces list-like
+		-- values (such as `cmd`) rather than merging them. The blink merge above
+		-- is inert at config time: blink lazy-loads on InsertEnter, this config
+		-- runs at BufReadPre, so servers get protocol defaults; blink queries
+		-- clients directly, so completion still works.
+		vim.lsp.config("*", { capabilities = capabilities })
+		for server_name, server_opts in pairs(servers) do
+			if next(server_opts) then
+				vim.lsp.config(server_name, server_opts)
+			end
+		end
+
+		-- Enable each server via `vim.lsp.enable()` once its Mason package is
+		-- installed: mason-lspconfig enables the already-installed servers now
+		-- and any later installs as they complete, so servers not installed
+		-- through Mason are never enabled, matching the previous behavior.
 		require("mason-lspconfig").setup({
-			handlers = {
-				function(server_name)
-					local server = servers[server_name] or {}
-					-- This handles overriding only values explicitly passed
-					-- by the server configuration above. Useful when disabling
-					-- certain features of an LSP (for example, turning off formatting for tsserver)
-					server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-					require("lspconfig")[server_name].setup(server)
-				end,
-			},
+			automatic_enable = true,
 		})
 	end,
 }
