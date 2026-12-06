@@ -202,6 +202,7 @@ return {
 			"bash-language-server",
 			"black",
 			"clang-format",
+			"chrome-debug-adapter",
 			"codelldb",
 			"debugpy",
 			"djlint",

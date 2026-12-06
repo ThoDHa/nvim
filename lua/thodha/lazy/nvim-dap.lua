@@ -82,8 +82,10 @@ return {
 		"rcarriga/nvim-dap-ui",
 		"nvim-neotest/nvim-nio",
 		"theHamsta/nvim-dap-virtual-text",
-		-- Installs the debug adapters for you
+		-- Mason package store; adapter installation itself lives with
+		-- mason-tool-installer in lsp.lua
 		"mason-org/mason.nvim",
+		-- Wires Mason-installed adapters into nvim-dap
 		"jay-babu/mason-nvim-dap.nvim",
 		-- Python debugger
 		"mfussenegger/nvim-dap-python",
@@ -114,15 +116,10 @@ return {
 			return "python3"
 		end
 
-		-- handlers = {} routes every installed and newly installed adapter
-		-- through the plugin's default handler, which performs the automatic
-		-- DAP setup.
+		-- mason-tool-installer owns adapter installation; handlers = {} routes
+		-- installed and newly installed adapters through the plugin's default
+		-- handler, which performs the automatic DAP setup.
 		require("mason-nvim-dap").setup({
-			ensure_installed = {
-				"debugpy",
-				"chrome-debug-adapter",
-				"codelldb",
-			},
 			handlers = {},
 		})
 
