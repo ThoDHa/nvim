@@ -47,28 +47,3 @@ vim.keymap.set("n", "<S-A-h>", "<C-w>>:redraw!<CR>", { desc = "Decrease window w
 vim.keymap.set("n", "<S-A-l>", "<C-w><:redraw!<CR>", { desc = "Increase window width" })
 vim.keymap.set("n", "<S-A-j>", "<C-w>+:redraw!<CR>", { desc = "Decrease window height" })
 vim.keymap.set("n", "<S-A-k>", "<C-w>-:redraw!<CR>", { desc = "Increase window height" })
-
--- Set cwd to current file's directory
-vim.keymap.set("n", "<leader>cd", function()
-	vim.cmd.cd(vim.fn.expand("%:p:h"))
-	vim.notify("cwd: " .. vim.fn.getcwd())
-end, { desc = "Set cwd to current file's directory" })
-
--- Set cwd to current file's directory, recursively (root of the git project)
-vim.keymap.set("n", "<leader>cD", function()
-	local file_dir = vim.fn.expand("%:p:h")
-	local git_root = vim.fn.systemlist("git -C " .. vim.fn.shellescape(file_dir) .. " rev-parse --show-toplevel")[1]
-	if git_root and git_root ~= "" then
-		vim.cmd.cd(git_root)
-		vim.notify("cwd: " .. git_root .. " (project root)")
-	else
-		vim.cmd.cd(file_dir)
-		vim.notify("cwd: " .. file_dir .. " (no git root, file's directory)")
-	end
-end, { desc = "Set cwd to project root (git) or file's directory" })
-
--- Go up one directory from cwd
-vim.keymap.set("n", "<leader>cu", function()
-	vim.cmd.cd("..")
-	vim.notify("cwd: " .. vim.fn.getcwd())
-end, { desc = "Go up one directory" })
