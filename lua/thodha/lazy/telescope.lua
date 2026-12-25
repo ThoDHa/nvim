@@ -37,15 +37,6 @@ return {
 			end,
 			desc = "[S]earch by [G]rep in file's directory (recursive)",
 		},
-		{
-			"<leader>sgd",
-			function()
-				local file_dir = vim.fn.expand("%:p:h")
-				local git_root = vim.fn.systemlist("git -C " .. vim.fn.shellescape(file_dir) .. " rev-parse --show-toplevel")[1]
-				require("telescope.builtin").live_grep({ cwd = git_root or file_dir })
-			end,
-			desc = "[S]earch by [G]rep in project [D]irectory",
-		},
 		{ "<leader>sd", function() require("telescope.builtin").diagnostics() end, desc = "[S]earch [D]iagnostics" },
 		{ "<leader>sr", function() require("telescope.builtin").resume() end, desc = "[S]earch [R]esume" },
 		{ "<leader>s.", function() require("telescope.builtin").oldfiles() end, desc = '[S]earch Recent Files ("." for repeat)' },
