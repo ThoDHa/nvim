@@ -1,5 +1,7 @@
 -- snacks.nvim: grab-bag of UI modules; this setup enables its input,
--- picker (also wired as vim.ui.select), and floating terminal.
+-- picker, and floating terminal. The picker runs with ui_select disabled:
+-- telescope's ui-select extension owns vim.ui.select once telescope loads
+-- (telescope.lua).
 return {
 	"folke/snacks.nvim",
 	priority = 1000,
@@ -8,7 +10,7 @@ return {
 	opts = {
 		input = {},
 		picker = {
-			ui_select = true,
+			ui_select = false,
 		},
 		terminal = {},
 	},
