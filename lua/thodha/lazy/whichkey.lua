@@ -13,6 +13,10 @@
  			{ "<leader>v", group = "[V]env" },
  			{ "<leader>t", group = "[T]rouble/Toggle" },
  			{ "<leader>e", group = "[E]rrors/Diagnostics" },
+
+ 			-- flash.nvim owns bare s/S (n/x/o); mini.surround owns the
+ 			-- s-prefixed pairs; the [S] group label names the shared prefix.
+ 			{ "s", group = "[S]urround/Flash", mode = { "n", "x", "o" } },
  		},
  	},
 }
