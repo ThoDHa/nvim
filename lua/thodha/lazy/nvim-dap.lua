@@ -116,11 +116,23 @@ return {
 			return "python3"
 		end
 
-		-- mason-tool-installer owns adapter installation; handlers = {} routes
-		-- installed and newly installed adapters through the plugin's default
-		-- handler, which performs the automatic DAP setup.
+		-- mason-tool-installer owns adapter installation. The python entry
+		-- nulls the default debugpy handler: the registry re-fires a source's
+		-- handler whenever its own package installs, so this one re-fires on
+		-- debugpy installs, and the default handler would rewrite
+		-- dap.adapters.python with mason's python, which lacks the project's
+		-- modules. dap-python below stays the sole writer of that adapter, and
+		-- its include_configs keeps the python launch entries; every other
+		-- source (cppdbg, codelldb, ...) keeps the default handler. The
+		-- override also depends on 'python' remaining a valid nvim-dap source
+		-- name in mason-nvim-dap: a lockfile bump that renames it makes mason
+		-- warn "unknown dap source name" on first debug load while this override
+		-- silently stops matching, so check that warning after bumping the
+		-- lockfile.
 		require("mason-nvim-dap").setup({
-			handlers = {},
+			handlers = {
+				python = function() end,
+			},
 		})
 
 		-- Setup nvim-dap-virtual-text
@@ -161,8 +173,10 @@ return {
 		})
 
 		-- Launch the debugger with the project venv (the one that has your
-		-- deps installed), not mason's debugpy python. Runs after mason so it
-		-- wins. Select a different venv anytime with <leader>v (venv-selector).
+		-- deps installed), not mason's debugpy python. Sole writer of
+		-- dap.adapters.python: the null python handler above keeps late
+		-- package installs from overwriting it. Select a different venv
+		-- anytime with <leader>v (venv-selector).
 		require("dap-python").setup(get_python_path())
 
 		-- Auto open/close dapui with debug sessions
