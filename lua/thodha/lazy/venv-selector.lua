@@ -12,7 +12,7 @@ return {
 	dependencies = {
 		"neovim/nvim-lspconfig",
 		"mfussenegger/nvim-dap",
-		"mfussenegger/nvim-dap-python", --optional
+		"mfussenegger/nvim-dap-python", -- required: re-setup on venv activation
 		"nvim-telescope/telescope.nvim",
 	},
 	lazy = true,
