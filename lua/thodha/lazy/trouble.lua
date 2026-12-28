@@ -14,16 +14,16 @@ return {
 		{
 			"[t",
 			function()
-				require("trouble").next({ skip_groups = true, jump = true })
+				require("trouble").previous({ skip_groups = true, jump = true })
 			end,
-			desc = "Trouble next",
+			desc = "Trouble previous",
 		},
 		{
 			"]t",
 			function()
-				require("trouble").previous({ skip_groups = true, jump = true })
+				require("trouble").next({ skip_groups = true, jump = true })
 			end,
-			desc = "Trouble Previous",
+			desc = "Trouble next",
 		},
 	},
 	opts = {
