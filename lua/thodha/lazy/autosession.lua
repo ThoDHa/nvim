@@ -13,7 +13,7 @@ return {
 	cmd = { "SessionSave", "SessionRestore", "SessionDelete", "AutoSession" },
 	opts = {
 		log_level = "error",
-		auto_session_suppress_dirs = { "~/", "~/Projects", "~/Downloads", "/" },
+		suppressed_dirs = { "~/", "~/Projects", "~/Downloads", "/" },
 		-- Disable eager telescope extension loading at startup
 		-- Telescope will still work when you invoke session commands
 		session_lens = {
