@@ -13,6 +13,7 @@ vim.opt.rtp:prepend(lazypath)
 
 require("lazy").setup({
 	spec = "thodha.lazy",
+	rocks = { enabled = false },
 	change_detection = { notify = false, enabled = true },
 	performance = {
 		rtp = {
