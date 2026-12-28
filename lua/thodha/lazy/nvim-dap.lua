@@ -116,22 +116,73 @@ return {
 			return "python3"
 		end
 
-		-- mason-tool-installer owns adapter installation. The python entry
-		-- nulls the default debugpy handler: the registry re-fires a source's
-		-- handler whenever its own package installs, so this one re-fires on
-		-- debugpy installs, and the default handler would rewrite
-		-- dap.adapters.python with mason's python, which lacks the project's
-		-- modules. dap-python below stays the sole writer of that adapter, and
-		-- its include_configs keeps the python launch entries; every other
-		-- source (cppdbg, codelldb, ...) keeps the default handler. The
-		-- override also depends on 'python' remaining a valid nvim-dap source
-		-- name in mason-nvim-dap: a lockfile bump that renames it makes mason
-		-- warn "unknown dap source name" on first debug load while this override
-		-- silently stops matching, so check that warning after bumping the
-		-- lockfile.
+		-- mason-tool-installer owns adapter installation. Everything routes
+		-- through the plugin's default handler except the two entries below.
+		-- The python entry nulls the default debugpy handler: the registry
+		-- re-fires a source's handler whenever its own package installs, so
+		-- this one re-fires on debugpy installs, and the default handler
+		-- would rewrite dap.adapters.python with mason's python, which lacks
+		-- the project's modules. dap-python below stays the sole writer of
+		-- that adapter, and its include_configs keeps the python launch
+		-- entries; every other source (cppdbg, codelldb, ...) keeps the
+		-- default handler. The override also depends on 'python' remaining
+		-- a valid nvim-dap source name in mason-nvim-dap: a lockfile bump
+		-- that renames it makes mason warn "unknown dap source name" on
+		-- first debug load while this override silently stops matching, so
+		-- check that warning after bumping the lockfile. The js entry
+		-- handles js-debug-adapter: mason-nvim-dap maps the js source
+		-- name but ships no default js adapter wiring, so its default
+		-- setup no-ops; this handler fires through that source mapping
+		-- when js-debug-adapter is or becomes installed.
 		require("mason-nvim-dap").setup({
 			handlers = {
 				python = function() end,
+				js = function()
+					-- Mason's wrapper runs `node js-debug/src/dapDebugServer.js
+					-- <port>`; ${port} makes nvim-dap pass it a free port and
+					-- connect to the same one. Fresh table per type: nvim-dap
+					-- rewrites adapter.port in place on connect.
+					local function server_adapter()
+						return {
+							type = "server",
+							host = "127.0.0.1",
+							port = "${port}",
+							executable = {
+								command = vim.fn.exepath("js-debug-adapter"),
+								args = { "${port}" },
+							},
+						}
+					end
+					dap.adapters["pwa-node"] = server_adapter()
+					dap.adapters["pwa-chrome"] = server_adapter()
+
+					-- Chrome: Attach mirrors the retired chrome-debug-adapter
+					-- capability: attach to a browser already listening on 9222.
+					for _, filetype in ipairs({ "javascript", "typescript", "javascriptreact", "typescriptreact" }) do
+						dap.configurations[filetype] = {
+							{
+								name = "Launch file",
+								type = "pwa-node",
+								request = "launch",
+								program = "${file}",
+								cwd = "${workspaceFolder}",
+							},
+							{
+								name = "Attach to process",
+								type = "pwa-node",
+								request = "attach",
+								processId = require("dap.utils").pick_process,
+							},
+							{
+								name = "Chrome: Attach",
+								type = "pwa-chrome",
+								request = "attach",
+								port = 9222,
+								webRoot = "${workspaceFolder}",
+							},
+						}
+					end
+				end,
 			},
 		})
 

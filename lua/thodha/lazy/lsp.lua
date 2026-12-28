@@ -198,11 +198,12 @@ return {
 		-- You can add other tools here that you want Mason to install
 		-- for you, so that they are available from within Neovim.
 		local ensure_installed = vim.tbl_keys(servers or {})
+		-- A registry-dead name here aborts mason-tool-installer's whole startup check.
 		vim.list_extend(ensure_installed, {
 			"bash-language-server",
 			"black",
 			"clang-format",
-			"chrome-debug-adapter",
+			"js-debug-adapter",
 			"codelldb",
 			"debugpy",
 			"djlint",
@@ -217,7 +218,6 @@ return {
 			"marksman",
 			"ruff",
 			"stylua",
-			"ty",
 		})
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
