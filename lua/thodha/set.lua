@@ -1,4 +1,9 @@
 vim.g.python3_host_prog = vim.fn.stdpath("data") .. "/venv/bin/python"
+
+-- Ruby and Perl are not used on this machine; keep their providers from loading
+vim.g.loaded_ruby_provider = 0
+vim.g.loaded_perl_provider = 0
+
 vim.g.mapleader = " "
 
 vim.opt.nu = true
