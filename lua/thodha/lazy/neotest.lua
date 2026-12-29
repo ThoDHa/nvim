@@ -16,6 +16,12 @@ return {
 		{
 			"<leader>rd",
 			function()
+				-- neotest's dap strategy does an unguarded require("dap") at run
+				-- time; the explicit load makes the debug keypress own that
+				-- dependency instead of relying on lazy's require-based module
+				-- load, an implementation detail a future lazy version or
+				-- refactor could drop. <leader>rr stays light.
+				require("lazy").load({ plugins = { "nvim-dap" } })
 				require("neotest").run.run({ strategy = "dap" })
 			end,
 			desc = "Debug nearest test",
@@ -143,7 +149,9 @@ return {
 							warned_jest_is_test_file = true
 							vim.schedule(function()
 								vim.notify(
-									"neotest-jest isTestFile failed once this session; check :messages or the workaround comment in neotest.lua",
+									("neotest-jest isTestFile is failing; warning once per session (%s); see the workaround comment in neotest.lua"):format(
+										tostring(is_jest)
+									),
 									vim.log.levels.WARN
 								)
 							end)
