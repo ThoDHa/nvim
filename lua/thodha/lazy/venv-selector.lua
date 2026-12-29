@@ -25,6 +25,16 @@ return {
 				on_venv_activate_callback = function()
 					local python = require("venv-selector").python()
 					if python then
+						-- dap-python's setup() appends to dap.configurations.python
+						-- on every call, so re-setup on each venv switch would stack
+						-- another set of the four launch configs (4*(N+1) after N
+						-- switches). Reset first: dap-python is the sole writer of
+						-- this table (the nulled mason-nvim-dap python handler and
+						-- the js handler's disjoint filetype keys leave setup() as
+						-- the only writer of this table), so the reset converges
+						-- every switch to the one canonical set.
+						local dap = require("dap")
+						dap.configurations.python = {}
 						require("dap-python").setup(python)
 					end
 				end,
