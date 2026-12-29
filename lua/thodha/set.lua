@@ -6,6 +6,9 @@ vim.g.loaded_perl_provider = 0
 
 vim.g.mapleader = " "
 
+-- Resolves lazy's icons branch (true keeps lazy's Nerd Font defaults, false switches to the unicode table) and gates telescope's nvim-web-devicons, which lazy disables only on false; true preserves the pre-fold behavior
+vim.g.have_nerd_font = true
+
 vim.opt.nu = true
 vim.opt.relativenumber = true
 
