@@ -11,23 +11,23 @@ This repository holds a personal Neovim configuration written in Lua and managed
 | `lua/thodha/set.lua` | Options and globals: leader is Space, tabs are 4 columns expanded to spaces, persistent undo under `stdpath("data")/undodir`, system clipboard integration, splits open right/below, `python3_host_prog` pinned to the data-area venv, Ruby and Perl providers disabled |
 | `lua/thodha/remap.lua` | Core editor keymaps (motion, window, quickfix, diagnostics), documented below |
 | `lua/thodha/lazy_init.lua` | lazy.nvim bootstrap; clones the manager on first start and loads the specs from the `thodha.lazy` module directory |
-| `lua/thodha/lazy/*.lua` | One plugin spec per file: 30 plugin entries across 29 spec files; `lua/thodha/lazy/init.lua` is the 30th file, an empty placeholder that lets the module path resolve |
+| `lua/thodha/lazy/*.lua` | One spec file per plugin, except `colorscheme.lua`, which carries the active and secondary colorscheme: 30 plugin entries across 29 spec files; `lua/thodha/lazy/init.lua` is the 30th file, an empty placeholder that lets the module path resolve |
 
 ## Requirements and bootstrap
 
-Neovim 0.13 or newer is required.
+The version floor is derived from what the config uses, not asserted: it depends on the 0.11+ native LSP API (`vim.lsp.config`/`vim.lsp.enable`), `vim.hl` (yank highlighting), `vim.diagnostic.jump`, and the dist nvim.undotree plugin that `<leader>u` packadds; 0.13 is the version the config is developed and tested against.
 
 Nothing is checked in under the plugin directory: on the first start `lua/thodha/lazy_init.lua` clones lazy.nvim (stable branch) into `stdpath("data")/lazy/lazy.nvim` if it is missing, prepends it to the runtimepath, and installs every spec in `lua/thodha/lazy/` at the versions pinned by `lazy-lock.json`.
 
 The Mason stack auto-installs the tool set: `mason-tool-installer` in `lua/thodha/lazy/lsp.lua` installs the configured LSP servers (`clangd`, `ty`, `helm_ls`, `lua_ls`) plus `bash-language-server`, `black`, `clang-format`, `js-debug-adapter`, `codelldb`, `debugpy`, `djlint`, `eslint-lsp`, `eslint_d`, `harper-ls`, `isort`, `jdtls`, `jq`, `kube-linter`, `markdownlint`, `marksman`, `ruff`, and `stylua`, so servers, formatters, linters, and debug adapters appear without manual setup.
 
-Two external tools matter: `git` (the lazy.nvim bootstrap and plugin updates) and `make` (builds telescope-fzf-native; the spec is `cond`-guarded and skips the build when `make` is absent).
+Two external tools matter: `git` (the lazy.nvim bootstrap and plugin updates) and `make` (builds telescope-fzf-native; the spec is `cond`-guarded and skips the plugin entirely when `make` is absent, leaving telescope on its built-in sorter).
 
 ## Keymap reference
 
 The leader key is Space. which-key.nvim pops up the available maps after any prefix, with these group labels from `lua/thodha/lazy/whichkey.lua`: `<leader>g` [G]it, `<leader>s` [S]earch, `<leader>f` [F]ormat, `<leader>d` [D]ebug, `<leader>h` [H]arpoon, `<leader>v` [V]env, `<leader>t` [T]rouble/Toggle, `<leader>e` [E]rrors/Diagnostics, and bare `s` [S]urround/Flash (n/x/o).
 
-Descriptions in the tables below are the `desc` value from the mapping's source, followed by a short annotation of the mapped action. Mappings defined without a `desc` are described by behavior and marked (no desc). The LSP maps are buffer-local and exist only while a language server is attached. Section titles in parentheses name the spec file under `lua/thodha/lazy/` that defines the maps; files outside that directory are named by full path.
+Descriptions in the tables below are the `desc` value from the mapping's source, followed by a short annotation of the mapped action. Mappings defined without a `desc` are described by behavior and marked (no desc). The LSP maps are buffer-local and exist only while a language server is attached. Most section titles name the spec file that defines the maps in parentheses; files outside `lua/thodha/lazy/` are named by full path, the multi-source Search section names its sources in the intro prose instead of the title, and sections that draw on several plugins without a single spec file (such as Colorscheme, sessions, and file manager) annotate the source per row. When a mapping's `desc` changes in the config, the README row changes in the same commit; the verbatim contract is maintained by hand.
 
 ### Core maps, quickfix, and diagnostics (`lua/thodha/remap.lua`)
 
@@ -38,7 +38,7 @@ Descriptions in the tables below are the `desc` value from the mapping's source,
 | `<leader>j` | n | Quickfix prev (`:cprev`, cursor re-centered) |
 | `<leader>L` | n | Location list next (`:lnext`, cursor re-centered) |
 | `<leader>l` | n | Location list prev (`:lprev`, cursor re-centered) |
-| `<leader>x` | n | (no desc) runs `chmod +x` on the current file, silently |
+| `<leader>x` | n | (no desc) runs `chmod +x` on the current file; the mapping is silent (`{ silent = true }`, no command-line echo), but the `:!` shell output and its Press ENTER prompt still display |
 | `<leader>u` | n | Undo Tree (`:packadd nvim.undotree` then `:Undotree`; undotree ships with Neovim) |
 | `<leader>e` | n | Show diagnostic [E]rror messages (opens the diagnostic float) |
 | `<leader>q` | n | Open diagnostic [Q]uickfix list (calls `vim.diagnostic.setloclist`, which fills the window's location list) |
@@ -71,7 +71,7 @@ Descriptions in the tables below are the `desc` value from the mapping's source,
 | `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | n | Moves to the Neovim split or tmux pane in that direction (vim-tmux-navigator; no desc) |
 | `<C-\>` | n | Moves to the previously visited split or tmux pane (vim-tmux-navigator; no desc) |
 
-The four `<S-A>` resize descs quote the source verbatim. The commands they send widen (`>`), narrow (`<`), grow taller (`+`), and shrink (`-`), so each desc reads opposite to the behavior of the command it names; the descs are kept as written here.
+The four `<S-A>` resize descs quote the source verbatim. The commands they send widen (`>`), narrow (`<`), grow taller (`+`), and shrink (`-`), so each desc reads opposite to the behavior of the command it names; the descs are kept as written here; correcting them in `remap.lua` is a pending config change that must also update this note.
 
 ### Search: `<leader>s`, `<leader>S`, `<leader>/`, `<leader><leader>`
 
