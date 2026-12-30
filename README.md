@@ -25,7 +25,7 @@ Two external tools matter: `git` (the lazy.nvim bootstrap and plugin updates) an
 
 ## Keymap reference
 
-The leader key is Space. which-key.nvim pops up the available maps after any prefix, with these group labels from `lua/thodha/lazy/whichkey.lua`: `<leader>g` [G]it, `<leader>s` [S]earch, `<leader>f` [F]ormat, `<leader>d` [D]ebug, `<leader>h` [H]arpoon, `<leader>v` [V]env, `<leader>t` [T]rouble/Toggle, `<leader>e` [E]rrors/Diagnostics, and bare `s` [S]urround/Flash (n/x/o).
+The leader key is Space. which-key.nvim pops up the available maps after any prefix, with these group labels from `lua/thodha/lazy/whichkey.lua`: `<leader>g` [G]it, `<leader>s` [S]earch, `<leader>f` [F]ormat, `<leader>d` [D]ebug, `<leader>h` [H]arpoon, `<leader>v` [V]env, `<leader>t` [T]rouble/Toggle, `<leader>e` [E]rrors/Diagnostics, `<leader>r` [R]un tests, and bare `s` [S]urround/Flash (n/x/o).
 
 Descriptions in the tables below are the `desc` value from the mapping's source, followed by a short annotation of the mapped action. Mappings defined without a `desc` are described by behavior and marked (no desc). The LSP maps are buffer-local and exist only while a language server is attached. Most section titles name the spec file that defines the maps in parentheses; files outside `lua/thodha/lazy/` are named by full path, the multi-source Search section names its sources in the intro prose instead of the title, and sections that draw on several plugins without a single spec file (such as Colorscheme, sessions, and file manager) annotate the source per row. When a mapping's `desc` changes in the config, the README row changes in the same commit; the verbatim contract is maintained by hand.
 
@@ -118,14 +118,17 @@ nvim-dap keeps three debug maps under the same prefix:
 | `<leader>rr` | n | Run nearest test |
 | `<leader>rd` | n | Debug nearest test (runs under nvim-dap) |
 | `<leader>rf` | n | Run test file |
-| `<leader>rA` | n | Run all tests (whole suite) |
+| `<leader>rA` | n | Run all tests (one suite per language with discovered tests) |
 | `<leader>rl` | n | Rerun last test run |
 | `<leader>ra` | n | Attach to running test |
 | `<leader>ro` | n | Show test output |
 | `<leader>rs` | n | Show test summary |
+| `<leader>rp` | n | Toggle test output panel |
 | `<leader>rx` | n | Stop running tests |
 | `]r` | n | Next failed test |
 | `[r` | n | Previous failed test |
+
+The two C/C++ adapters are partitioned by CMake root: files under a `CMakeLists.txt` directory run through CTest (which needs a configured CMake build for `ctest -N` to know the tests), and the same filename patterns in standalone projects run through the GoogleTest adapter against its configured or discovered test executables. Jest and Vitest claim `.spec`/`.test` files by the nearest `package.json`: a package naming both runners is handled by both, and a package naming neither inherits the git root's runner. The Python interpreter is re-resolved on every run, so switching the venv with `<leader>v` applies to the next test run without restarting Neovim. Debugging works out of the box for Python (debugpy) and JavaScript (`js-debug-adapter`) via Mason; CTest debugging uses Mason's codelldb; debugging Go tests additionally requires installing leoluz/nvim-dap-go and Delve, which this config deliberately does not bundle so machines without Go development keep a clean error instead of a missing-toolchain requirement.
 
 ### Python venv: `<leader>v` (`venv-selector.lua`)
 
