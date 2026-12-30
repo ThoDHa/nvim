@@ -13,9 +13,7 @@ return {
 			{ "<leader>v", group = "[V]env" },
 			{ "<leader>t", group = "[T]rouble/Toggle" },
 			{ "<leader>e", group = "[E]rrors/Diagnostics" },
-			-- neotest's <leader>r keys register under this prefix; on buffers
-			-- with an LSP attached, <leader>rn (rename) shows in the same
-			-- group — accepted mix.
+			-- neotest's <leader>r keys register under this prefix.
 			{ "<leader>r", group = "[R]un tests" },
 
 			-- flash.nvim owns bare s/S (n/x/o); mini.surround owns the

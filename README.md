@@ -210,10 +210,9 @@ Every desc below carries the prefix `LSP: ` in source; the prefix is kept here v
 | --- | --- | --- |
 | `gd` | n | LSP: [G]oto [D]efinition (telescope) |
 | `gD` | n | LSP: [G]oto [D]eclaration |
-| `gr` | n | LSP: [G]oto [R]eferences (telescope) |
+| `grr` | n | LSP: [G]oto [R]eferences (telescope; replaces the native global default while an LSP is attached) |
 | `gI` | n | LSP: [G]oto [I]mplementation (telescope) |
 | `K` | n | LSP: Hover Documentation |
-| `<leader>rn` | n | LSP: [R]e[n]ame |
 | `<leader>ca` | n | LSP: [C]ode [A]ction (filtered to quickfix, refactor, and source kinds) |
 | `<leader>D` | n | LSP: Type [D]efinition (telescope) |
 | `<leader>ds` | n | LSP: [D]ocument [S]ymbols (telescope) |
@@ -224,6 +223,8 @@ Every desc below carries the prefix `LSP: ` in source; the prefix is kept here v
 | `<leader>wl` | n | LSP: [W]orkspace [L]ist Folders (prints the folder list) |
 | `<leader>th` | n | LSP: [T]oggle Inlay [H]ints (defined only when the attached server provides inlay hints) |
 | `<leader>tv` | n | LSP: [T]oggle [V]irtual Text (toggles diagnostic virtual text and underline) |
+
+The native defaults from `:h lsp-defaults` stay reachable on attached buffers: the global gr-family (`grn` rename, `gra` code action, `gri` implementation, `grt` type definition, `grx` codelens run, `gO` document symbols) is intact, insert-mode `CTRL-S` gives signature help, and bare `gr` maps nothing, so the family carries no timeout overlap. `grr` is the one family member this config replaces, buffer-locally with the Telescope references picker above. Rename has no custom mapping: the former `<leader>rn` was a strict duplicate of the native `grn` and was removed; the native global default is the rename key.
 
 ### Flash motion (`flash.lua`)
 
