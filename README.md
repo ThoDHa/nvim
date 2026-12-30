@@ -293,7 +293,7 @@ The table summarizes what each spec under `lua/thodha/lazy/` provides.
 | lualine.nvim (`lualine.lua`) | Statusline showing mode, buffer info, and diagnostics |
 | indent-blankline.nvim (`indent_blankline.lua`) | Indentation guide lines |
 | vim-sleuth (`sleuth.lua`) | Detects shiftwidth and expandtab from neighboring buffers |
-| nvim-treesitter (`treesitter.lua`, main branch) | Installs 15 parsers on demand (vim, vimdoc, gitcommit, bash, markdown, html, js/ts, python, go, c/cpp, htmldjango, lua, markdown_inline) and starts highlighting plus indentexpr per filetype |
+| nvim-treesitter (`treesitter.lua`, main branch) | Installs 16 parsers on demand (vim, vimdoc, gitcommit, bash, markdown, html, js/ts/tsx, python, go, c/cpp, htmldjango, lua, markdown_inline) and starts highlighting plus indentexpr per filetype |
 | markview.nvim (`markview.lua`) | Renders markdown buffers with preview-like styling for headings, lists, code blocks, and links |
 
 ## Python venv, testing, and debugging integration
